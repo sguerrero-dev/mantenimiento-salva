@@ -34,7 +34,7 @@ function pista(l){
   const mes=l.reduce((o,r)=>((o[r.fecha.slice(5,7)]??=[]).push(r),o),{});
   const b=Object.entries(mes).map(([m,rs])=>{const x=pos(`${anio}-${m}-01`)*100,w=new Date(anio,+m,0).getDate()/dias(anio)*100;
     return rs.map((r,n)=>{const e=estado(r);
-      return`<button class="m ${e}" data-r="${esc(r.id)}" style="left:${x.toFixed(3)}%;width:${w.toFixed(3)}%;top:${n*100/rs.length}%;height:${100/rs.length}%" title="${esc(r.tipo+', '+(r.persona||'por asignar'))}" aria-label="${esc(`${NOMBRE[e]}: ${r.tipo}, ${larga(r.fecha)}, ${r.persona||'por asignar'}`)}">${ICONO[e]}${corta(r.fecha)}</button>`}).join('')}).join('');
+      return`<button class="m ${e}" data-r="${esc(r.id)}" style="left:${x.toFixed(3)}%;width:${w.toFixed(3)}%;top:${n*100/rs.length}%;height:${100/rs.length}%" title="${esc(r.tipo+', '+(r.persona||'por asignar'))}" aria-label="${esc(`${NOMBRE[e]}: ${r.tipo}, ${larga(r.fecha)}, ${r.persona||'por asignar'}`)}"><span>${ICONO[e]}${corta(r.fecha)}</span></button>`}).join('')}).join('');
   return[b,Math.max(52,34*Math.max(1,...Object.values(mes).map(x=>x.length)))]}
 function marcaHoy(){
   const a=+HOY.slice(0,4),p=anio<a?1:anio>a?0:pos(HOY);

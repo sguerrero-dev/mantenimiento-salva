@@ -63,15 +63,20 @@ main{flex:1;min-height:0;margin:0 24px 12px;background:#fff;border:1px solid var
 .pista .rej{position:absolute;inset:0;display:grid;pointer-events:none}.pista .rej i{border-left:1px solid #e6eeea}.pista .rej i:first-child{border:0}
 .pasado{position:absolute;inset:0 auto 0 0;background:#f4f8f6;pointer-events:none}
 .hoy{position:absolute;z-index:1;top:0;bottom:0;width:2px;background:var(--sol);pointer-events:none}
-.m{position:absolute;border:0;border-radius:0;padding:0 2px;font-size:14px;font-weight:600;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px #ffffff8c}
+.m{position:absolute;border:0;border-radius:0;padding:0 2px;font-size:13px;font-weight:600;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px #ffffff8c}
 .m:hover{filter:brightness(.92)}.m:focus-visible{outline-offset:-3px}
-.ok{background:var(--manzana);border-color:#7f9c1c;color:#1c2a06}
-.prog{background:var(--solc);border-color:var(--sol);color:#5b3c00}
-.ven{background:var(--rojoc);border-color:var(--rojo);color:#8c2519}
+.ok{background:var(--verde);border-color:var(--verde);color:#fff}
+.prog{background:var(--sol);border-color:var(--sol);color:#2b1c00}
+.ven{background:var(--rojo);border-color:var(--rojo);color:#fff}
+/* Fondo del mes en el tono claro; la fecha va adentro, en el tono fuerte */
+.m.ok,footer .ok{--f:var(--manzana)}.m.prog,footer .prog{--f:var(--solc)}.m.ven,footer .ven{--f:var(--rojoc)}
+.m{background:var(--f)!important}
+.m span{border-radius:5px;padding:3px 7px;line-height:20px}
+.m.ok span{background:var(--verde)}.m.prog span{background:var(--sol)}.m.ven span{background:var(--rojo)}
 .vacio{padding:48px 24px;text-align:center;color:var(--gris);position:sticky;left:0;width:min(100%,calc(100vw - 50px))}
 .vacio p{margin:0 auto 14px;max-width:52ch}
 footer{padding:0 24px 14px;display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px;color:var(--gris)}
-footer span{display:inline-flex;align-items:center;gap:7px}footer i{width:18px;height:13px;border-radius:3px;border:1.5px solid}
+footer span{display:inline-flex;align-items:center;gap:7px}footer i{width:22px;height:16px;border-radius:3px;border:4px solid var(--f)!important}
 #sinc{margin-left:auto}
 
 aside{position:fixed;inset:0 0 0 auto;width:min(440px,100vw);background:#fff;z-index:20;box-shadow:-12px 0 40px #0d3f2c33;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .2s,visibility .2s}
@@ -103,7 +108,8 @@ fieldset label:has(:checked){border-color:var(--verde);background:#e3eee8}fields
  header,.barra{padding:12px 14px}header img{height:26px}h1{font-size:16px;padding-left:12px}header{gap:10px 12px}
  .anio{margin-left:0}header .pri{margin-left:auto}
  .vistas{overflow-x:auto;width:100%}.barra select{flex:1 1 130px;max-width:none}.barra input[type=search]{max-width:none;flex-basis:100%}
- main{margin:0 0 10px;border-radius:0;border-width:1px 0}.g{min-width:1050px}
+ main{margin:0 0 10px;border-radius:0;border-width:1px 0}.g{min-width:1130px}
+ .g .m{font-size:12px;padding:0}.m span{padding:2px 4px}
  .pl{flex-direction:column;align-items:start;gap:6px;padding:9px 10px;font-size:14px}.pl small{display:none}.cab>span{padding:11px 10px}
  footer{padding:0 14px 12px}#sinc{margin-left:0}
 }
@@ -142,8 +148,8 @@ fieldset label:has(:checked){border-color:var(--verde);background:#e3eee8}fields
   <datalist id="lC"></datalist><datalist id="lP"></datalist>
 </form></dialog>
 <div id="aviso" role="status" hidden></div>
-<script src="sharepoint.js?v=4"></script>
-<script src="ejemplo.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="sharepoint.js?v=5"></script>
+<script src="ejemplo.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
