@@ -4,6 +4,7 @@ Diagrama de Gantt de los mantenimientos de las plantas solares de Salva Energy: 
 
 - `index.html`: la página y los estilos.
 - `app.js`: el Gantt, los filtros, la ficha de cada planta y los formularios.
+- `ejemplo.js`: simulación con mantenimientos inventados, en `?ejemplo`. No guarda nada.
 - `sharepoint.js`: inicio de sesión con Microsoft 365 y datos.
 
 ## Dónde están los datos
