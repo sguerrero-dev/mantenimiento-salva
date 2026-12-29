@@ -11,7 +11,7 @@ Diagrama de Gantt de los mantenimientos de las plantas solares de Salva Energy: 
 En el sitio de SharePoint **Salva Energy**. El repositorio no contiene datos de clientes.
 
 - Lista **Mantenimientos**: una fila por mantenimiento.
-- Lista **Mantenimientos Metas**: cuántos mantenimientos al año lleva cada planta. Si una planta no está, son 3.
+- Lista **Mantenimientos Metas**: por planta, los mantenimientos al año (3 si no está) y si tiene contrato (`Sí` o `No`; vacío cuenta como sin contrato).
 - Archivo `Programacion Mantenimiento/datos.js`: la ficha técnica de las plantas. La app solo lo lee; una planta nueva en ese archivo sale sola en el Gantt.
 
 ## Reglas

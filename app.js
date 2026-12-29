@@ -6,7 +6,7 @@ const TIPOS=['Mantenimiento Tipo 1: Lavado de Paneles','Mantenimiento Tipo 2: La
 const NOMBRE={ok:'Hecho',prog:'Programado',ven:'Vencido'},ICONO={ok:'✓ ',prog:'',ven:'! '};
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let HOY=iso(new Date());
-let plantas=[],fichas=new Map(),regs=[],metas={},anio=+HOY.slice(0,4),vista='todas',sel=null,edit=null,tocado=false,lista=false,ocupado=0;
+let plantas=[],fichas=new Map(),regs=[],metas={},contratos={},anio=+HOY.slice(0,4),vista='todas',sel=null,edit=null,tocado=false,lista=false,ocupado=0;
 
 /* ---- reglas ---- */
 const estado=r=>r.estado==='hecho'?'ok':r.fecha<HOY?'ven':'prog';
@@ -25,7 +25,9 @@ const VISTAS={
   todas:['Todas',()=>true],
   vencidas:['Con vencidos',c=>del(c).some(r=>estado(r)==='ven')],
   proximas:['Próximos 30 días',c=>regs.some(r=>r.cliente===c&&estado(r)==='prog'&&r.fecha<=enDias(30))],
-  faltan:['Falta programar',c=>del(c).filter(r=>estado(r)!=='ven').length<meta(c)]};
+  faltan:['Falta programar',c=>del(c).filter(r=>estado(r)!=='ven').length<meta(c)],
+  con:['Con contrato',c=>!!contratos[c]],
+  sin:['Sin contrato',c=>!contratos[c]]};
 
 /* ---- dibujo ---- */
 const cols=()=>MESES.map((_,m)=>new Date(anio,m+1,0).getDate()+'fr').join(' ');
@@ -65,10 +67,11 @@ const refrescar=()=>{opciones();pintar()};
 /* ---- ficha de la planta ---- */
 function pintarPanel(){
   const p=$('panel');p.classList.toggle('ab',!!sel);if(!sel)return;
-  if(p.contains(document.activeElement)&&document.activeElement.id==='pMeta')return;
+  if(p.contains(document.activeElement)&&['pMeta','pCon'].includes(document.activeElement.id))return;
   const l=del(sel),f=(fichas.get(sel)||[]).filter(([,v])=>v!==''&&v!=null&&v!=='—');
   p.innerHTML=`<div class="pc"><div><h2>${esc(sel)}</h2><button class="x" id="pX" aria-label="Cerrar" style="color:inherit">×</button></div><p>${hechos(sel)} de ${meta(sel)} mantenimientos hechos en ${anio}</p></div>
   <div class="sec meta"><label for="pMeta">Mantenimientos al año</label><input id="pMeta" type="number" min="1" max="24" value="${meta(sel)}"></div>
+  <div class="sec meta"><label for="pCon">Contrato de mantenimiento</label><select id="pCon"><option value="1">Con contrato</option><option value="" ${contratos[sel]?'':'selected'}>Sin contrato</option></select></div>
   <div class="sec"><h3>Mantenimientos de ${anio}</h3>${l.map(r=>{const e=estado(r);return`<div class="it"><strong>${esc(r.tipo)}</strong><span class="et ${e}">${NOMBRE[e]}</span><small>${larga(r.fecha)}, ${esc(r.persona||'por asignar')}</small><div>${e==='ok'?'':`<button class="lk" data-hecho="${esc(r.id)}">Marcar hecho</button>`}<button class="lk" data-r="${esc(r.id)}">Editar</button></div></div>`}).join('')||`<p style="margin:0 0 12px;color:var(--gris)">Sin mantenimientos en ${anio}.</p>`}
   <button class="btn pri" id="pN" style="margin-top:8px">Agregar mantenimiento</button></div>
   ${f.length?`<div class="sec"><h3>Ficha técnica</h3><dl>${f.map(([k,v])=>k==='Observaciones'?`<dt class="an">${esc(k)}</dt><dd class="an">${esc(v)}</dd>`:`<dt>${esc(k)}</dt><dd>${esc(typeof v==='number'?String(v).replace('.',','):v)}</dd>`).join('')}</dl></div>`:''}`}
@@ -77,7 +80,10 @@ $('panel').onclick=e=>{const t=e.target;
   else if(t.id==='pN')abrir({cliente:sel});
   else if(t.dataset.r)abrir(regs.find(r=>r.id===t.dataset.r));
   else if(t.dataset.hecho)guardar({...regs.find(r=>r.id===t.dataset.hecho),estado:'hecho'},'Marcado como hecho')};
-$('panel').onchange=async e=>{if(e.target.id!=='pMeta')return;
+$('panel').onchange=async e=>{
+  if(e.target.id==='pCon'){const c=sel,v=!!e.target.value,a=contratos[c];contratos[c]=v;e.target.blur();pintar();
+    await hacer(()=>Datos.guardarContrato(c,v),v?'Marcada con contrato':'Marcada sin contrato',()=>{contratos[c]=a;pintar()});return}
+  if(e.target.id!=='pMeta')return;
   const c=sel,v=Math.min(24,Math.max(1,parseInt(e.target.value)||3)),a=metas[c];metas[c]=v;e.target.blur();pintar();
   await hacer(()=>Datos.guardarMeta(c,v),'Meta guardada',()=>{metas[c]=a;pintar()})};
 function cerrarPanel(){const c=sel;sel=null;pintar();[...document.querySelectorAll('.fila[data-c]')].find(x=>x.dataset.c===c)?.querySelector('.pl').focus({preventScroll:true})}
@@ -136,7 +142,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.mas'))menu(false)})
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('dlg').open)return;if(!$('menu').hidden)menu(false);else if(sel)cerrarPanel()});
 $('imprimir').onclick=()=>{menu(false);print()};
 $('exportar').onclick=()=>{menu(false);if(!lista)return;
-  const a=document.createElement('a'),d={clientes:Object.fromEntries(clientes().map(c=>[c,meta(c)])),registros:regs.map(({fila,...r})=>r)};
+  const a=document.createElement('a'),d={clientes:Object.fromEntries(clientes().map(c=>[c,meta(c)])),contratos:clientes().filter(c=>contratos[c]),registros:regs.map(({fila,...r})=>r)};
   a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download=`respaldo_mantenimientos_${HOY}.json`;a.click()};
 $('importar').onclick=()=>{menu(false);if(lista)$('archivo').click()};
 // Acepta los respaldos de la versión anterior. Agrega o actualiza por id; nunca borra.
@@ -148,6 +154,7 @@ $('archivo').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!
   let n=0;ocupado++;
   try{for(const r of l){const v=regs.find(x=>x.id===r.id),g=await Datos.guardar({id:String(r.id),cliente:r.cliente,tipo:r.tipo,fecha:r.fecha,persona:r.persona||'',estado:r.estado==='hecho'?'hecho':'programado',fila:v?.fila});regs=regs.filter(x=>x.id!==g.id).concat(g);aviso(`Cargando ${++n} de ${l.length}`)}
     for(const[c,m]of Object.entries(d.clientes||{}))if(Number.isInteger(m)&&m>0&&m!==meta(c)){await Datos.guardarMeta(c,m);metas[c]=m}
+    for(const c of Array.isArray(d.contratos)?d.contratos:[])if(!contratos[c]){await Datos.guardarContrato(c,true);contratos[c]=true}
     aviso(`Respaldo cargado: ${n} mantenimientos`)}
   catch(x){aviso(`Se cargaron ${n} de ${l.length}. Vuelve a cargar el archivo para terminar.`,true)}
   finally{ocupado--;refrescar()}};
@@ -155,9 +162,9 @@ $('archivo').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!
 /* ---- inicio y actualización ---- */
 const mensaje=(t,b='')=>$('lienzo').innerHTML=`<div class="vacio"><p>${t}</p>${b}</div>`;
 async function leer(){
-  const[p,r,m]=await Promise.all([Datos.plantas().catch(e=>{if(lista)return plantas;console.warn('Fichas',e);aviso('No se pudo leer la ficha de las plantas.',true);return[]}),Datos.registros(),Datos.metas()]);
+  const[p,r,m]=await Promise.all([Datos.plantas().catch(e=>{if(lista)return plantas;console.warn('Fichas',e);aviso('No se pudo leer la ficha de las plantas.',true);return[]}),Datos.registros(),Datos.datosPlantas()]);
   if(ocupado)return;
-  plantas=p;fichas=new Map(p.map(x=>[x.nombre,x.campos]));regs=r;metas=m;HOY=iso(new Date());
+  plantas=p;fichas=new Map(p.map(x=>[x.nombre,x.campos]));regs=r;metas=m.metas;contratos=m.contratos;HOY=iso(new Date());
   $('sinc').textContent='Actualizado a las '+new Date().toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}
 async function iniciar(){
   pintar();mensaje('Abriendo los mantenimientos…');
@@ -166,6 +173,6 @@ async function iniciar(){
     await leer();lista=true;$('nuevo').disabled=false;refrescar()}
   catch(e){console.error(e);mensaje(e.status===403||e.status===404?'Tu cuenta no tiene acceso a los mantenimientos. Pídele acceso al sitio Salva Energy a quien administra SharePoint.':'No se pudo conectar con SharePoint. Revisa tu conexión.','<button class="btn" id="reintentar">Intentar de nuevo</button>')}}
 async function entrar(){try{await Datos.entrar();iniciar()}catch(e){aviso('No se completó el inicio de sesión. Si no se abrió la ventana, permite las ventanas emergentes.',true)}}
-const alDia=async()=>{if(!lista||ocupado||document.hidden||$('dlg').open)return;try{const n=JSON.stringify([regs,metas,plantas,HOY]);await leer();if(JSON.stringify([regs,metas,plantas,HOY])!==n&&!$('dlg').open)refrescar()}catch(e){$('sinc').textContent='Sin conexión, se reintenta en un minuto'}};
+const alDia=async()=>{if(!lista||ocupado||document.hidden||$('dlg').open)return;try{const n=JSON.stringify([regs,metas,contratos,plantas,HOY]);await leer();if(JSON.stringify([regs,metas,contratos,plantas,HOY])!==n&&!$('dlg').open)refrescar()}catch(e){$('sinc').textContent='Sin conexión, se reintenta en un minuto'}};
 setInterval(alDia,6e4);document.addEventListener('visibilitychange',alDia);
 iniciar();

@@ -7,7 +7,7 @@ const SITIO='/sites/salvaenergy.sharepoint.com:/sites/SalvaEnergy9';
 const FICHAS='MARIA JOSE (1)/salva-energy/Programacion Mantenimiento/datos.js';
 const REG='Mantenimientos',META='Mantenimientos Metas';
 const JS={'Content-Type':'application/json'};
-let app=null,cuenta=null,sitio=null,metas=new Map();
+let app=null,cuenta=null,sitio=null,metas=new Map(),cola=Promise.resolve();
 
 const cargarMsal=()=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js';s.onload=ok;s.onerror=()=>no(new Error('No cargó el inicio de sesión'));document.head.append(s)});
 async function callado(){
@@ -42,17 +42,19 @@ async function plantas(){
 const fila=i=>({fila:i.id,cliente:i.fields.Title||'',tipo:i.fields.Tipo||'',fecha:(i.fields.Fecha||'').slice(0,10),persona:i.fields.Persona||'',estado:i.fields.Estado==='hecho'?'hecho':'programado',id:i.fields.Clave||'f'+i.id});
 const registros=async()=>(await todo(await lista(REG)+'?$expand=fields($select=Title,Tipo,Fecha,Persona,Estado,Clave)&$top=500')).map(fila).filter(r=>r.cliente&&/^\d{4}-\d\d-\d\d$/.test(r.fecha));
 async function leerMetas(){
-  metas=new Map();const m={};
-  for(const i of await todo(await lista(META)+'?$expand=fields($select=Title,Meta)&$top=500')){metas.set(i.fields.Title,i.id);m[i.fields.Title]=i.fields.Meta}
-  return m}
+  metas=new Map();const m={},contratos={};
+  for(const i of await todo(await lista(META)+'?$expand=fields($select=Title,Meta,Contrato)&$top=500')){metas.set(i.fields.Title,i.id);if(i.fields.Meta)m[i.fields.Title]=i.fields.Meta;if(i.fields.Contrato==='Sí')contratos[i.fields.Title]=true}
+  return{metas:m,contratos}}
 async function guardar(r){
   const fields={Title:r.cliente,Tipo:r.tipo,Fecha:r.fecha,Persona:r.persona||'',Estado:r.estado,Clave:r.id};
   if(r.fila){await graph(await lista(REG)+'/'+r.fila+'/fields',{method:'PATCH',headers:JS,body:JSON.stringify(fields)});return r}
   return{...r,fila:(await graph(await lista(REG),{method:'POST',headers:JS,body:JSON.stringify({fields})})).id}}
 const borrar=async r=>{await pedir(await lista(REG)+'/'+r.fila,{method:'DELETE'})};
-async function guardarMeta(cliente,Meta){
+// Una fila por planta: meta del año y si tiene contrato. En cola, para no crear dos filas de la misma planta
+const guardarPlanta=(c,campos)=>cola=cola.catch(()=>{}).then(()=>escribirPlanta(c,campos));
+async function escribirPlanta(cliente,campos){
   const f=metas.get(cliente);
-  if(f)await graph(await lista(META)+'/'+f+'/fields',{method:'PATCH',headers:JS,body:JSON.stringify({Meta})});
-  else metas.set(cliente,(await graph(await lista(META),{method:'POST',headers:JS,body:JSON.stringify({fields:{Title:cliente,Meta}})})).id)}
-window.Datos={sesion,entrar,plantas,registros,metas:leerMetas,guardar,borrar,guardarMeta};
+  if(f)await graph(await lista(META)+'/'+f+'/fields',{method:'PATCH',headers:JS,body:JSON.stringify(campos)});
+  else metas.set(cliente,(await graph(await lista(META),{method:'POST',headers:JS,body:JSON.stringify({fields:{Title:cliente,...campos}})})).id)}
+window.Datos={sesion,entrar,plantas,registros,datosPlantas:leerMetas,guardar,borrar,guardarMeta:(c,Meta)=>guardarPlanta(c,{Meta}),guardarContrato:(c,si)=>guardarPlanta(c,{Contrato:si?'Sí':'No'})};
 }
