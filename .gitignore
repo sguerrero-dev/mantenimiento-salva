@@ -1,0 +1,7 @@
+# Datos de clientes: viven en SharePoint, nunca aquí
+datos.js
+*.json
+*.xlsx
+*.csv
+*.pdf
+.env
