@@ -25,7 +25,7 @@ const VISTAS={
   todas:['Todas',()=>true],
   vencidas:['Con vencidos',c=>del(c).some(r=>estado(r)==='ven')],
   proximas:['Próximos 30 días',c=>regs.some(r=>r.cliente===c&&estado(r)==='prog'&&r.fecha<=enDias(30))],
-  faltan:['Falta programar',c=>del(c).filter(r=>estado(r)!=='ven').length<meta(c)],
+  faltan:['Falta programar',c=>!!contratos[c]&&del(c).filter(r=>estado(r)!=='ven').length<meta(c)],
   con:['Con contrato',c=>!!contratos[c]],
   sin:['Sin contrato',c=>!contratos[c]]};
 
@@ -90,7 +90,13 @@ function cerrarPanel(){const c=sel;sel=null;pintar();[...document.querySelectorA
 
 /* ---- formulario ---- */
 const mismaPlanta=t=>clientes().find(c=>norm(c)===norm(t.trim()))||t.trim(); // no duplicar por tildes o mayúsculas
-const ponerContrato=()=>{const f=$('form').elements;f.contrato.value=contratos[mismaPlanta(f.cliente.value)]?'si':'no'};
+const ponerContrato=()=>{const f=$('form').elements;f.contrato.value=contratos[mismaPlanta(f.cliente.value)]?'si':'no';reglaContrato()};
+// Sin contrato no se programa: solo se registran mantenimientos hechos
+function reglaContrato(){
+  const f=$('form').elements,con=f.contrato.value==='si';
+  f.estado[0].disabled=!con;$('nota').hidden=con||!f.cliente.value.trim();
+  if(!con)f.estado.value='hecho';
+  else if(!tocado)f.estado.value=f.fecha.value&&f.fecha.value<=HOY?'hecho':'programado'}
 function abrir(r={}){
   const f=$('form').elements;edit=r.id?r:null;tocado=!!r.id;tocadoC=false;$('form').reset();
   $('dT').textContent=edit?'Editar mantenimiento':'Agregar mantenimiento';
@@ -102,14 +108,15 @@ function abrir(r={}){
   $('bBorrar').hidden=!edit;$('bBorrar').textContent='Borrar';
   $('dlg').showModal();(r.cliente?(edit?f.fecha:f.tipo):f.cliente).focus()}
 $('form').onchange=e=>{const f=$('form').elements;
-  if(e.target.name==='contrato')tocadoC=true;
+  if(e.target.name==='contrato'){tocadoC=true;reglaContrato()}
   if(e.target.name==='cliente'&&!tocadoC)ponerContrato();
   if(e.target.name==='estado')tocado=true;
-  if(e.target.name==='fecha'&&!tocado&&f.fecha.value)f.estado.value=f.fecha.value>HOY?'programado':'hecho'};
+  if(e.target.name==='fecha')reglaContrato()};
 $('form').onsubmit=async e=>{e.preventDefault();
   const d=Object.fromEntries(new FormData(e.target));for(const k in d)d[k]=d[k].trim();
   if(!d.cliente||!d.tipo)return aviso('Escribe la planta y el tipo de mantenimiento.',true);
   d.cliente=mismaPlanta(d.cliente);const con=d.contrato==='si';delete d.contrato;
+  if(!con&&(d.estado!=='hecho'||d.fecha>HOY))return aviso('Esta planta no tiene contrato y no se puede programar. Marca "Con contrato" o pon la fecha en que ya se hizo.',true);
   let r={...(edit||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)}),...d};
   $('bGuardar').disabled=true;
   let ok=await guardar(r,'Mantenimiento guardado');if(ok)edit=r=regs.find(x=>x.id===r.id); // si falla el contrato, reintentar no duplica

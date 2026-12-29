@@ -16,6 +16,7 @@ En el sitio de SharePoint **Salva Energy**. El repositorio no contiene datos de 
 
 ## Reglas
 - Un mantenimiento programado con fecha anterior a hoy cuenta como vencido.
+- Una planta sin contrato no se puede programar; solo se registran mantenimientos hechos.
 - El avance de cada planta es hechos / meta del año.
 - Cargar un respaldo agrega o actualiza registros; no borra los que ya están.
 

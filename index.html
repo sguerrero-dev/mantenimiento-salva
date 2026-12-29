@@ -100,6 +100,8 @@ label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
 fieldset{border:0;margin:0;padding:0;grid-column:1/-1;display:flex;gap:8px}legend{font-weight:600;font-size:14px;margin-bottom:5px;padding:0}
 fieldset label{flex:1;flex-direction:row;align-items:center;gap:8px;border:1px solid #b9cbc0;border-radius:6px;padding:9px 12px;font-size:15px;font-weight:500;cursor:pointer}
 fieldset label:has(:checked){border-color:var(--verde);background:#e3eee8}fieldset label input{accent-color:var(--verde);width:auto}
+fieldset label:has(:disabled){opacity:.45;cursor:not-allowed}
+#nota{grid-column:1/-1;margin:0;background:var(--solc);border-radius:6px;padding:9px 12px;font-size:14px}
 .pie{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:4px}.pie .mal{margin-right:auto}
 #aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:6px;z-index:40;max-width:calc(100vw - 32px)}#aviso.e{background:var(--rojo)}
 
@@ -146,12 +148,13 @@ fieldset label:has(:checked){border-color:var(--verde);background:#e3eee8}fields
   <label>Quién lo ejecuta<input name="persona" list="lP" placeholder="Por asignar" autocomplete="off"></label>
   <fieldset><legend>Estado</legend><label><input type="radio" name="estado" value="programado">Programado</label><label><input type="radio" name="estado" value="hecho">Hecho</label></fieldset>
   <fieldset><legend>Contrato de la planta</legend><label><input type="radio" name="contrato" value="si">Con contrato</label><label><input type="radio" name="contrato" value="no">Sin contrato</label></fieldset>
+  <p id="nota" role="status" hidden>Sin contrato no se puede programar. Solo puedes registrar mantenimientos ya hechos.</p>
   <div class="pie"><button type="button" class="btn mal" id="bBorrar">Borrar</button><button type="button" class="btn" id="bCerrar">Cancelar</button><button class="btn pri" id="bGuardar">Guardar</button></div>
   <datalist id="lC"></datalist><datalist id="lP"></datalist>
 </form></dialog>
 <div id="aviso" role="status" hidden></div>
-<script src="sharepoint.js?v=7"></script>
-<script src="ejemplo.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="sharepoint.js?v=8"></script>
+<script src="ejemplo.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
