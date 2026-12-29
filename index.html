@@ -37,6 +37,7 @@ h1{font-size:20px;font-weight:600;margin:0;padding-left:22px;border-left:1px sol
 .vistas [aria-pressed=true]{background:var(--hondo);color:#fff}
 .vistas .hay b{color:var(--rojo)}.vistas [aria-pressed=true] b{color:inherit}
 .barra input[type=search]{flex:1 1 190px;max-width:300px}
+.barra select{max-width:210px}
 .mas{margin-left:auto;position:relative}
 .mas>div{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #b9cbc0;border-radius:6px;z-index:9;min-width:230px;padding:6px;box-shadow:0 10px 30px #0d3f2c2e}
 .mas>div button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:4px}.mas>div button:hover{background:var(--fondo)}
@@ -85,14 +86,14 @@ aside.ab{transform:none;visibility:visible}
 .it div{grid-column:1/-1;display:flex;gap:16px;margin-top:4px}.lk{border:0;background:none;padding:2px 0;color:var(--verde);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 18px;font-size:14px}dt{color:var(--gris)}dd{margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere}dl .an{grid-column:1/-1;text-align:left;font-weight:400}
 
-dialog{border:0;border-radius:10px;padding:0;width:min(460px,calc(100vw - 28px));color:inherit;box-shadow:0 24px 70px #0d3f2c66}
+dialog{border:0;border-radius:10px;padding:0;width:min(660px,calc(100vw - 28px));color:inherit;box-shadow:0 24px 70px #0d3f2c66}
 dialog::backdrop{background:#0d3f2c80}
 dialog form{padding:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 dialog h2{margin:0;font-size:20px;font-weight:600;grid-column:1/-1}
-label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}label input{font-weight:400;font-size:15px}.an2{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}label input,label select{font-weight:400;font-size:15px;width:100%}.an2{grid-column:1/-1}
 fieldset{border:0;margin:0;padding:0;grid-column:1/-1;display:flex;gap:8px}legend{font-weight:600;font-size:14px;margin-bottom:5px;padding:0}
 fieldset label{flex:1;flex-direction:row;align-items:center;gap:8px;border:1px solid #b9cbc0;border-radius:6px;padding:9px 12px;font-size:15px;font-weight:500;cursor:pointer}
-fieldset label:has(:checked){border-color:var(--verde);background:#e3eee8}fieldset input{accent-color:var(--verde)}
+fieldset label:has(:checked){border-color:var(--verde);background:#e3eee8}fieldset label input{accent-color:var(--verde);width:auto}
 .pie{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:4px}.pie .mal{margin-right:auto}
 #aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:6px;z-index:40;max-width:calc(100vw - 32px)}#aviso.e{background:var(--rojo)}
 
@@ -101,7 +102,7 @@ fieldset label:has(:checked){border-color:var(--verde);background:#e3eee8}fields
  :root{--col:148px}
  header,.barra{padding:12px 14px}header img{height:26px}h1{font-size:16px;padding-left:12px}header{gap:10px 12px}
  .anio{margin-left:0}header .pri{margin-left:auto}
- .vistas{overflow-x:auto;width:100%}.barra select{flex:1 1 130px}.barra input[type=search]{max-width:none;flex-basis:100%}
+ .vistas{overflow-x:auto;width:100%}.barra select{flex:1 1 130px;max-width:none}.barra input[type=search]{max-width:none;flex-basis:100%}
  main{margin:0 0 10px;border-radius:0;border-width:1px 0}.g{min-width:1050px}
  .pl{flex-direction:column;align-items:start;gap:6px;padding:9px 10px;font-size:14px}.pl small{display:none}.cab>span{padding:11px 10px}
  footer{padding:0 14px 12px}#sinc{margin-left:0}
@@ -133,12 +134,12 @@ fieldset label:has(:checked){border-color:var(--verde);background:#e3eee8}fields
 <dialog id="dlg" aria-labelledby="dT"><form id="form">
   <h2 id="dT"></h2>
   <label class="an2">Planta<input name="cliente" list="lC" required autocomplete="off"></label>
-  <label class="an2">Tipo de mantenimiento<input name="tipo" list="lT" required autocomplete="off"></label>
+  <label class="an2">Tipo de mantenimiento<select name="tipo" required></select></label>
   <label>Fecha<input name="fecha" type="date" required></label>
   <label>Quién lo ejecuta<input name="persona" list="lP" placeholder="Por asignar" autocomplete="off"></label>
   <fieldset><legend>Estado</legend><label><input type="radio" name="estado" value="programado">Programado</label><label><input type="radio" name="estado" value="hecho">Hecho</label></fieldset>
   <div class="pie"><button type="button" class="btn mal" id="bBorrar">Borrar</button><button type="button" class="btn" id="bCerrar">Cancelar</button><button class="btn pri" id="bGuardar">Guardar</button></div>
-  <datalist id="lC"></datalist><datalist id="lT"></datalist><datalist id="lP"></datalist>
+  <datalist id="lC"></datalist><datalist id="lP"></datalist>
 </form></dialog>
 <div id="aviso" role="status" hidden></div>
 <script src="sharepoint.js"></script>

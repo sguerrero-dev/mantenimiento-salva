@@ -1,10 +1,10 @@
 // Modo ejemplo: se abre con ?ejemplo al final del link. Mantenimientos inventados, solo en memoria; nunca escribe en SharePoint.
 if(new URLSearchParams(location.search).has('ejemplo')){
   let L=[],M={},n=0,listo=false;
-  const leerPlantas=Datos.plantas,Q=['Técnico 1','Técnico 2','Técnico 3'],T=['Limpieza de paneles','Revisión eléctrica','Revisión de inversor'];
+  const leerPlantas=Datos.plantas,Q=['Técnico 1','Técnico 2','Técnico 3'];
   const hoy=new Date(),A=hoy.getFullYear();
   const iso2=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-  const add=(cliente,t,a,m,d,q)=>{const f=iso2(new Date(a,m-1,d));L.push({id:'ej'+(++n),fila:'e'+n,cliente,tipo:T[t],fecha:f,persona:q==null?'':Q[q%3],estado:f<=iso2(hoy)?'hecho':'programado'})};
+  const add=(cliente,t,a,m,d,q)=>{const f=iso2(new Date(a,m-1,d));L.push({id:'ej'+(++n),fila:'e'+n,cliente,tipo:TIPOS[t],fecha:f,persona:q==null?'':Q[q%3],estado:f<=iso2(hoy)?'hecho':'programado'})};
   function llenar(ps){ps.forEach(({nombre:c},i)=>{
     const k=i%6,m=1+i%3,d=3+(i*7)%24;
     add(c,0,A,m,d,i);

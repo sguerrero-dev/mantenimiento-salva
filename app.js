@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-const TIPOS=['Limpieza de paneles','Revisión eléctrica','Revisión de inversor'];
+const TIPOS=['Mantenimiento Tipo 1: Lavado de Paneles','Mantenimiento Tipo 2: Lavado de Paneles + Mantenimiento Eléctrico','Mantenimiento Tipo 3: Lavado de Paneles + Mantenimiento Eléctrico + Termografía'];
 const NOMBRE={ok:'Hecho',prog:'Programado',ven:'Vencido'},ICONO={ok:'✓ ',prog:'',ven:'! '};
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let HOY=iso(new Date());
@@ -58,8 +58,8 @@ function pintar(){
 function opciones(){
   const u=k=>[...new Set(regs.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b)),o=l=>l.map(v=>`<option value="${esc(v)}">`).join('');
   const T=u('tipo'),P=u('persona'),s=(id,todos,l)=>{const v=$(id).value;$(id).innerHTML=`<option value="">${todos}</option>`+l.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');$(id).value=v;if($(id).selectedIndex<0)$(id).value=''};
-  s('fT','Todos los tipos',T.map(x=>[x,x]));s('fP','Todo el equipo',[...P.map(x=>[x,x]),['-','Por asignar']]);
-  $('lC').innerHTML=o(clientes());$('lT').innerHTML=o([...new Set([...TIPOS,...T])]);$('lP').innerHTML=o(P)}
+  s('fT','Todos los tipos',[...new Set([...TIPOS,...T])].map(x=>[x,x]));s('fP','Todo el equipo',[...P.map(x=>[x,x]),['-','Por asignar']]);
+  $('lC').innerHTML=o(clientes());$('lP').innerHTML=o(P)}
 const refrescar=()=>{opciones();pintar()};
 
 /* ---- ficha de la planta ---- */
@@ -86,6 +86,8 @@ function cerrarPanel(){const c=sel;sel=null;pintar();[...document.querySelectorA
 function abrir(r={}){
   const f=$('form').elements;edit=r.id?r:null;tocado=!!r.id;$('form').reset();
   $('dT').textContent=edit?'Editar mantenimiento':'Agregar mantenimiento';
+  // Un tipo anterior a la lista (de un respaldo) se conserva al editar
+  f.tipo.innerHTML='<option value="" disabled>Elige el tipo</option>'+[...new Set([...TIPOS,...(r.tipo?[r.tipo]:[])])].map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
   f.cliente.value=r.cliente||'';f.tipo.value=r.tipo||'';f.fecha.value=r.fecha||'';f.persona.value=r.persona||'';
   f.estado.value=r.estado||(r.fecha&&r.fecha<=HOY?'hecho':'programado');
   $('bBorrar').hidden=!edit;$('bBorrar').textContent='Borrar';
