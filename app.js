@@ -6,7 +6,7 @@ const TIPOS=['Mantenimiento Tipo 1: Lavado de Paneles','Mantenimiento Tipo 2: La
 const NOMBRE={ok:'Hecho',prog:'Programado',ven:'Vencido'},ICONO={ok:'✓ ',prog:'',ven:'! '};
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let HOY=iso(new Date());
-let plantas=[],fichas=new Map(),regs=[],metas={},contratos={},anio=+HOY.slice(0,4),vista='todas',sel=null,edit=null,tocado=false,lista=false,ocupado=0;
+let plantas=[],fichas=new Map(),regs=[],metas={},contratos={},anio=+HOY.slice(0,4),vista='todas',sel=null,edit=null,tocado=false,tocadoC=false,lista=false,ocupado=0;
 
 /* ---- reglas ---- */
 const estado=r=>r.estado==='hecho'?'ok':r.fecha<HOY?'ven':'prog';
@@ -89,25 +89,32 @@ $('panel').onchange=async e=>{
 function cerrarPanel(){const c=sel;sel=null;pintar();[...document.querySelectorAll('.fila[data-c]')].find(x=>x.dataset.c===c)?.querySelector('.pl').focus({preventScroll:true})}
 
 /* ---- formulario ---- */
+const mismaPlanta=t=>clientes().find(c=>norm(c)===norm(t.trim()))||t.trim(); // no duplicar por tildes o mayúsculas
+const ponerContrato=()=>{const f=$('form').elements;f.contrato.value=contratos[mismaPlanta(f.cliente.value)]?'si':'no'};
 function abrir(r={}){
-  const f=$('form').elements;edit=r.id?r:null;tocado=!!r.id;$('form').reset();
+  const f=$('form').elements;edit=r.id?r:null;tocado=!!r.id;tocadoC=false;$('form').reset();
   $('dT').textContent=edit?'Editar mantenimiento':'Agregar mantenimiento';
   // Un tipo anterior a la lista (de un respaldo) se conserva al editar
   f.tipo.innerHTML='<option value="" disabled>Elige el tipo</option>'+[...new Set([...TIPOS,...(r.tipo?[r.tipo]:[])])].map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
   f.cliente.value=r.cliente||'';f.tipo.value=r.tipo||'';f.fecha.value=r.fecha||'';f.persona.value=r.persona||'';
   f.estado.value=r.estado||(r.fecha&&r.fecha<=HOY?'hecho':'programado');
+  ponerContrato();
   $('bBorrar').hidden=!edit;$('bBorrar').textContent='Borrar';
   $('dlg').showModal();(r.cliente?(edit?f.fecha:f.tipo):f.cliente).focus()}
 $('form').onchange=e=>{const f=$('form').elements;
+  if(e.target.name==='contrato')tocadoC=true;
+  if(e.target.name==='cliente'&&!tocadoC)ponerContrato();
   if(e.target.name==='estado')tocado=true;
   if(e.target.name==='fecha'&&!tocado&&f.fecha.value)f.estado.value=f.fecha.value>HOY?'programado':'hecho'};
 $('form').onsubmit=async e=>{e.preventDefault();
   const d=Object.fromEntries(new FormData(e.target));for(const k in d)d[k]=d[k].trim();
   if(!d.cliente||!d.tipo)return aviso('Escribe la planta y el tipo de mantenimiento.',true);
-  d.cliente=clientes().find(c=>norm(c)===norm(d.cliente))||d.cliente; // no duplicar por tildes o mayúsculas
-  const r={...(edit||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)}),...d};
+  d.cliente=mismaPlanta(d.cliente);const con=d.contrato==='si';delete d.contrato;
+  let r={...(edit||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)}),...d};
   $('bGuardar').disabled=true;
-  if(await guardar(r,'Mantenimiento guardado')){anio=+r.fecha.slice(0,4);$('dlg').close();refrescar()}
+  let ok=await guardar(r,'Mantenimiento guardado');if(ok)edit=r=regs.find(x=>x.id===r.id); // si falla el contrato, reintentar no duplica
+  if(ok&&con!==!!contratos[r.cliente])ok=await hacer(()=>Datos.guardarContrato(r.cliente,con),'Mantenimiento y contrato guardados')&&(contratos[r.cliente]=con,true);
+  if(ok){anio=+r.fecha.slice(0,4);$('dlg').close();refrescar()}
   $('bGuardar').disabled=false};
 $('bCerrar').onclick=()=>$('dlg').close();
 $('bBorrar').onclick=async e=>{

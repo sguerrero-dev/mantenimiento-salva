@@ -145,12 +145,13 @@ fieldset label:has(:checked){border-color:var(--verde);background:#e3eee8}fields
   <label>Fecha<input name="fecha" type="date" required></label>
   <label>Quién lo ejecuta<input name="persona" list="lP" placeholder="Por asignar" autocomplete="off"></label>
   <fieldset><legend>Estado</legend><label><input type="radio" name="estado" value="programado">Programado</label><label><input type="radio" name="estado" value="hecho">Hecho</label></fieldset>
+  <fieldset><legend>Contrato de la planta</legend><label><input type="radio" name="contrato" value="si">Con contrato</label><label><input type="radio" name="contrato" value="no">Sin contrato</label></fieldset>
   <div class="pie"><button type="button" class="btn mal" id="bBorrar">Borrar</button><button type="button" class="btn" id="bCerrar">Cancelar</button><button class="btn pri" id="bGuardar">Guardar</button></div>
   <datalist id="lC"></datalist><datalist id="lP"></datalist>
 </form></dialog>
 <div id="aviso" role="status" hidden></div>
-<script src="sharepoint.js?v=6"></script>
-<script src="ejemplo.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="sharepoint.js?v=7"></script>
+<script src="ejemplo.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
