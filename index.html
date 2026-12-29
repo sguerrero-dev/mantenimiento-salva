@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--verde:#166748;--hondo:#0d3f2c;--tinta:#13251c;--gris:#55675d;--linea:#d8e3dc;--fondo:#eef4f0;--sol:#e9a21b;--solc:#ffdf94;--rojo:#b2372a;--rojoc:#f7c2b9;--col:268px;color-scheme:light}
+:root{--verde:#166748;--manzana:#a3c52f;--hondo:#0d3f2c;--tinta:#13251c;--gris:#55675d;--linea:#d8e3dc;--fondo:#eef4f0;--sol:#e9a21b;--solc:#ffdf94;--rojo:#b2372a;--rojoc:#f7c2b9;--col:268px;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -57,7 +57,7 @@ main{flex:1;min-height:0;margin:0 24px 12px;background:#fff;border:1px solid var
 .fila:hover .pl,.fila.sel .pl{background:#e3eee8}
 /* Avance: las aspas del logo */
 .asp{display:flex;gap:4px;flex:none;align-items:center}
-.asp i{width:8px;height:18px;transform:skewX(-18deg);background:#d3dfd8;border-radius:1px}.asp i.si{background:var(--verde)}
+.asp i{width:8px;height:18px;transform:skewX(-18deg);background:#d3dfd8;border-radius:1px}.asp i.si{background:var(--manzana)}
 .asp span{margin-left:5px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .pista{position:relative;cursor:copy;min-height:52px}
 .pista .rej{position:absolute;inset:0;display:grid;pointer-events:none}.pista .rej i{border-left:1px solid #e6eeea}.pista .rej i:first-child{border:0}
@@ -65,7 +65,7 @@ main{flex:1;min-height:0;margin:0 24px 12px;background:#fff;border:1px solid var
 .hoy{position:absolute;z-index:1;top:0;bottom:0;width:2px;background:var(--sol);pointer-events:none}
 .m{position:absolute;border:0;border-radius:0;padding:0 2px;font-size:14px;font-weight:600;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px #ffffff8c}
 .m:hover{filter:brightness(.92)}.m:focus-visible{outline-offset:-3px}
-.ok{background:var(--verde);border-color:var(--verde);color:#fff}
+.ok{background:var(--manzana);border-color:#7f9c1c;color:#1c2a06}
 .prog{background:var(--solc);border-color:var(--sol);color:#5b3c00}
 .ven{background:var(--rojoc);border-color:var(--rojo);color:#8c2519}
 .vacio{padding:48px 24px;text-align:center;color:var(--gris);position:sticky;left:0;width:min(100%,calc(100vw - 50px))}
@@ -142,8 +142,8 @@ fieldset label:has(:checked){border-color:var(--verde);background:#e3eee8}fields
   <datalist id="lC"></datalist><datalist id="lP"></datalist>
 </form></dialog>
 <div id="aviso" role="status" hidden></div>
-<script src="sharepoint.js?v=3"></script>
-<script src="ejemplo.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="sharepoint.js?v=4"></script>
+<script src="ejemplo.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
